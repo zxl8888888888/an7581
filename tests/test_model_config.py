@@ -300,7 +300,7 @@ class ModelConfigTest(unittest.TestCase):
 
     def test_r19_pin_onu_feed(self):
         helper = (REPO / "scripts/pin-onu-feed.sh").read_text()
-        self.assertIn("c5c145a5dd551d78ae6384627b3257d3809ffdff", helper)
+        self.assertIn("c68cfdf5af5eb24ee3218918d1bed58282009e0a", helper)
         self.assertIn("feeds update -i onu", helper)
         for script in ("scripts/prepare.sh", "extra/prepare-personal.sh", "extra/prepare-pon.sh"):
             text = (REPO / script).read_text()

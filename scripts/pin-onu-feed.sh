@@ -3,7 +3,7 @@
 # Rust-helper migration (which introduced an offline cargo crates issue).
 set -euo pipefail
 SRC="${1:?缺少源码树目录}"
-ONU_COMMIT=c5c145a5dd551d78ae6384627b3257d3809ffdff
+ONU_COMMIT=c68cfdf5af5eb24ee3218918d1bed58282009e0a
 cd "$SRC"
 [ -d feeds/onu/.git ] || { echo "::error::缺少 feeds/onu 仓库"; exit 1; }
 git -C feeds/onu fetch --depth 1 origin "$ONU_COMMIT"
