@@ -152,15 +152,14 @@ src-git qmodem https://github.com/FUjr/QModem.git;main
 FEEDS
 cat feeds.conf
 ./scripts/feeds update -a
+# R19: pin ONU feed; its new Rust helper fails offline cargo without aes crate.
+bash "$REPO/scripts/pin-onu-feed.sh" "$SRC"
 # R17: upstream packages feed removed lang/rust (moved to OpenWrt build system);
 # keep the last packaged rust/host for airoha-ponctl/pon-daemons until adapted.
 if [ -d "$REPO/config/feeds/packages/lang/rust" ]; then
-  # Copy as a local package (not only into the feed index) so rust/host is
-  # visible to kconfig/build-dependency resolution even when the upstream
-  # packages feed no longer lists it.
-  rm -rf "$SRC/feeds/packages/lang/rust" "$SRC/package/rust"
-  mkdir -p "$SRC/package"
-  cp -a "$REPO/config/feeds/packages/lang/rust" "$SRC/package/rust"
+  rm -rf "$SRC/feeds/packages/lang/rust"
+  mkdir -p "$SRC/feeds/packages/lang"
+  cp -a "$REPO/config/feeds/packages/lang/rust" "$SRC/feeds/packages/lang/rust"
 fi
 ./scripts/feeds install -a
 # OpenClash LuCI 加载优化：把每个请求都调用的 grep/sed 迁移检查改为纯 Lua

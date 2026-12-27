@@ -298,6 +298,15 @@ class ModelConfigTest(unittest.TestCase):
             self.assertTrue((ovl / "etc/init.d/cpu-thermal-tuning").exists())
             self.assertTrue((ovl / "etc/rc.d/S90cpu-thermal-tuning").is_symlink())
 
+    def test_r19_pin_onu_feed(self):
+        helper = (REPO / "scripts/pin-onu-feed.sh").read_text()
+        self.assertIn("c5c145a5dd551d78ae6384627b3257d3809ffdff", helper)
+        self.assertIn("feeds update -i onu", helper)
+        for script in ("scripts/prepare.sh", "extra/prepare-personal.sh", "extra/prepare-pon.sh"):
+            text = (REPO / script).read_text()
+            self.assertIn("scripts/pin-onu-feed.sh", text, script)
+            self.assertIn('"$SRC/feeds/packages/lang/rust"', text, script)
+
     def test_r19_no_wifi_models_skip_wireless_collection(self):
         controller = (REPO / "package/luci-theme-myos-new/root/usr/lib/lua/luci/controller/myos_new.lua").read_text()
         home = (REPO / "package/luci-theme-myos-new/root/www/luci-static/resources/view/myos-new/home-mos.js").read_text()
@@ -366,7 +375,7 @@ class ModelConfigTest(unittest.TestCase):
         for script in ("scripts/prepare.sh", "extra/prepare-personal.sh", "extra/prepare-pon.sh"):
             text = (REPO / script).read_text()
             self.assertIn("config/feeds/packages/lang/rust", text, script)
-            self.assertIn('"$SRC/package/rust"', text, script)
+            self.assertIn('scripts/pin-onu-feed.sh', text, script)
         for wf in (".github/workflows/build.yml", ".github/workflows/build-personal.yml", ".github/workflows/build-pon.yml"):
             self.assertIn("rustup target add aarch64-unknown-linux-musl", (REPO / wf).read_text(), wf)
 
