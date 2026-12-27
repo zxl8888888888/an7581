@@ -1263,7 +1263,7 @@ return view.extend({
  },
  renderHealth:function(d){
   const m=d.system.memory||{},available=m.available!=null?m.available:(m.free||0)+(m.buffered||0)+(m.cached||0);
-  const rows=[],errors=Object.keys(d.errors||{}),cpu=list(d.temperatures).find(t=>t.name==='CPU');
+  const rows=[],errors=Object.keys(d.errors||{}).filter(k=>d.wireless_supported!==false||!/iwinfo|wireless/.test(k)),cpu=list(d.temperatures).find(t=>t.name==='CPU');
   if(!d.cpu||!m.total)rows.push(['部分系统指标未读取','CPU 或内存数据缺失，无法完整判断资源状态。','warn']);
   if(!list(d.uplinks).length)rows.push(['未读取到默认出口','检查 WAN / 蜂窝接口和默认路由。','warn']);
   if(cpu&&cpu.value>=85)rows.push(['设备温度较高',Number(cpu.value).toFixed(1)+' °C · 提醒阈值 85 °C，非厂商限值。','warn']);

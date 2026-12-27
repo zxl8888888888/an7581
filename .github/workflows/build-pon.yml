@@ -177,4 +177,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "个人版光猫固件 $(date +%Y%m%d-%H%M)" \
-            --notes "R17b（2026-12-26）：个人光猫专版仅 XG-040G-MD；升级 ClankerNPU 735529c AN7581 NPU 固件；R17b，批次 M27。" || true
+            --notes "R19（2026-12-27）：无 Wi-Fi 的 XG-040G-MD 主题状态巡检不采集 wireless/iwinfo；版本 R19，批次 M27。" || true

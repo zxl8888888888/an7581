@@ -30,6 +30,16 @@ local function device_profile(board)
     return "generic"
 end
 
+-- R19: models without a WiFi chip must not query network.wireless/iwinfo.
+-- HG5382A and the Nokia XG-040G/XG-140G boards have no wireless hardware.
+local function model_has_wireless(board)
+    local identity = ((board.model or "") .. " " .. (board.board_name or "")):lower():gsub("[^%w]", "")
+    if identity:find("hg5382a") or identity:find("xg040g") or identity:find("xg140g") then
+        return false
+    end
+    return true
+end
+
 local function physical_ports(profile, devices)
     local known = {c5800688={"lan1","lan2","lan3","port5"},c8688={"port1","port2","port3","port5"},
         nbcpe688={"port3","port2","port1","port5"},c2000max={"eth1"},
@@ -786,6 +796,7 @@ function snapshot()
     local stable=previous.stable_ts and os.time()-previous.stable_ts>=0 and os.time()-previous.stable_ts<300 and not fast.needs_full
     local board = stable and previous.board or call("system", "board")
     local profile = device_profile(board)
+    local wireless_supported = model_has_wireless(board)
     local pictures = {
         n5000="n5000.png", c2000ultra="c2000ultra.png", c2000max="c2000max.png",
         nbcpe688="nbcpe688.png", c8688="c8688.png", c5800688="c5800688.png"
@@ -796,6 +807,7 @@ function snapshot()
     local result = {board=board, profile=profile, product=pictures[profile], system=info,
         theme_version=rd("/usr/lib/opkg/info/luci-theme-myos-new.control"):match("\nVersion: (%S+)"),
         ts=os.time(), sample=tonumber(rd("/proc/uptime"):match("^[%d.]+")), errors=errors,
+        wireless_supported=wireless_supported,
         interfaces={}, ports={}, uplinks={}, wireless={}, clients={}, modems={}, temperatures={},
         mounts=stable and previous.mounts or (call("luci", "getMountPoints").result or {}),
         stable_ts=stable and previous.stable_ts or os.time(),meta_ts=os.time(),boot=fast.boot,
@@ -917,27 +929,29 @@ function snapshot()
         end
     end
     for _, port in pairs(lan_port_by_number) do table.sort(port.client_ipv4) end
-    local radios=call("network.wireless","status")
-    for radio,r in pairs(radios) do
-        for _,i in ipairs(r.interfaces or {}) do
-            if i.ifname then
-                local w=call("iwinfo","info",{device=i.ifname})
-                local stations=call("iwinfo","assoclist",{device=i.ifname}).results or {}
-                local c=i.config or {}
-                append(result.wireless,{radio=radio,name=i.ifname,up=r.up and not c.disabled,
-                    ssid=w.ssid or c.ssid,channel=w.channel,frequency=w.frequency,
-                    htmode=w.htmode or (r.config or {}).htmode,encryption=w.encryption,
-                    clients=#stations,mode=w.mode})
-                for _,s in ipairs(stations) do
-                    if s.mac then
-                        local key=s.mac:lower()
-                        local n=names[key] or {}
-                        clients[key]={mac=key,name=n.name,ip=n.ip,kind=i.ifname,state="无线已关联",
-                            signal=s.signal,rx=s.rx and s.rx.rate,tx=s.tx and s.tx.rate,
-                            ssid=w.ssid or c.ssid,device=i.ifname,lease_expires=n.expires}
+    if wireless_supported then
+        local radios=call("network.wireless","status")
+        for radio,r in pairs(radios) do
+            for _,i in ipairs(r.interfaces or {}) do
+                if i.ifname then
+                    local w=call("iwinfo","info",{device=i.ifname})
+                    local stations=call("iwinfo","assoclist",{device=i.ifname}).results or {}
+                    local c=i.config or {}
+                    append(result.wireless,{radio=radio,name=i.ifname,up=r.up and not c.disabled,
+                        ssid=w.ssid or c.ssid,channel=w.channel,frequency=w.frequency,
+                        htmode=w.htmode or (r.config or {}).htmode,encryption=w.encryption,
+                        clients=#stations,mode=w.mode})
+                    for _,s in ipairs(stations) do
+                        if s.mac then
+                            local key=s.mac:lower()
+                            local n=names[key] or {}
+                            clients[key]={mac=key,name=n.name,ip=n.ip,kind=i.ifname,state="无线已关联",
+                                signal=s.signal,rx=s.rx and s.rx.rate,tx=s.tx and s.tx.rate,
+                                ssid=w.ssid or c.ssid,device=i.ifname,lease_expires=n.expires}
+                        end
                     end
-                end
 
+                end
             end
         end
     end

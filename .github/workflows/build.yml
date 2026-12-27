@@ -196,4 +196,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "HG5382A / HG5585F-CT / MD / XG-140G-MD 定制版 $(date +%Y%m%d-%H%M)" \
-            --notes "R17b（2026-12-26）：AN7581 NPU 固件升级为 ClankerNPU 735529c（开源重写；HG5585F-CT 用 MT7916，其他 AN7581 用 MT7992；CLANKER=0）；含 R17a L2 桥接与 R17 修复；R17b，正式版批次 B27。" || true
+            --notes "R19（2026-12-27）：无 Wi-Fi 机型（HG5382A / XG-040G-MD / XG-140G-MD）主题状态巡检不再采集 network.wireless/iwinfo；有 Wi-Fi 的 HG5585F-CT 保持；版本直接 R19，正式版批次 B27。" || true
