@@ -57,7 +57,7 @@ class ModelConfigTest(unittest.TestCase):
         self.assertNotIn(forbidden, self.build)
 
     def test_revision_is_r16i(self):
-        self.assertEqual((REPO / "config/REVISION").read_text().strip(), "22a")
+        self.assertEqual((REPO / "config/REVISION").read_text().strip(), "23")
 
     def test_r13a_firmware_name_preserves_suffix(self):
         import subprocess
@@ -65,7 +65,7 @@ class ModelConfigTest(unittest.TestCase):
             ["bash", "-c", "source scripts/name-firmware.sh; firmware_basename xg-140g-md config/REVISION"],
             cwd=REPO, text=True,
         ).strip()
-        self.assertIn("-R22a-", out)
+        self.assertIn("-R23-", out)
 
     def test_r16_firmware_version_replaces_snapshot(self):
         # patch-version.sh 必须把上游 version.mk 的 SNAPSHOT/PonWrt 默认值
@@ -87,7 +87,7 @@ class ModelConfigTest(unittest.TestCase):
                 text=True,
             )
             patched = vmf.read_text()
-            self.assertIn("VERSION_NUMBER),R22a)", patched)
+            self.assertIn("VERSION_NUMBER),R23)", patched)
             self.assertIn("VERSION_DIST),Mos)", patched)
             self.assertNotIn(",SNAPSHOT)", patched)
             self.assertNotIn(",PonWrt)", patched)
@@ -307,6 +307,19 @@ class ModelConfigTest(unittest.TestCase):
             self.assertIn("scripts/pin-onu-feed.sh", text, script)
             self.assertIn('"$SRC/feeds/packages/lang/rust"', text, script)
 
+    def test_r23_weather_third_level_admin(self):
+        ctrl = (REPO / "package/luci-theme-myos-new/root/usr/lib/lua/luci/controller/myos_new.lua").read_text()
+        js = (REPO / "package/luci-theme-myos-new/root/www/luci-static/myos-new/weather.js").read_text()
+        css = (REPO / "package/luci-theme-myos-new/root/www/luci-static/myos-new/style.css").read_text()
+        self.assertIn("nominatim.openstreetmap.org", ctrl)
+        self.assertIn("addressdetails=1", ctrl)
+        self.assertIn("countrycodes=cn", ctrl)
+        self.assertIn("display_name", ctrl)
+        self.assertIn("item.display_name", js)
+        self.assertIn("data.region || data.city", js)
+        self.assertIn("transform:translate(-50%,-50%)", css)
+        self.assertIn("OpenStreetMap contributors", js)
+
     def test_r22a_mos_appearance_menu_suppressed(self):
         shell = (REPO / "package/luci-theme-myos-new/root/www/luci-static/myos-new/app-shell.js").read_text()
         self.assertIn("'admin/system/appearance'", shell)
@@ -336,11 +349,11 @@ class ModelConfigTest(unittest.TestCase):
         self.assertIn("function weather_search", ctrl)
         self.assertIn("function weather_city", ctrl)
         self.assertIn('uci:get("myos_weather","main","latitude")', ctrl)
-        self.assertIn("geocoding-api.open-meteo.com", ctrl)
+        self.assertIn("nominatim.openstreetmap.org", ctrl)
         self.assertIn("m-weather-dialog", js)
         self.assertIn("m-weather-search-input", js)
         self.assertIn("不使用自动定位", js)
-        self.assertIn(".m-weather-dialog{position:fixed;inset:0;margin:auto", css)
+        self.assertIn(".m-weather-dialog{position:fixed;top:50%;left:50%", css)
         self.assertTrue((REPO / "package/luci-theme-myos-new/root/etc/config/myos_weather").exists())
 
     def test_r19_no_wifi_models_skip_wireless_collection(self):

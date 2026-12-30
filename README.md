@@ -27,7 +27,7 @@
 - 常用插件：SmartDNS / UPnP / SQM 智能队列（全中文）
 - EIP93 硬件加密引擎 + cryptodev、AN7581 ARM64/NEON/BS 软件 AES、CPU 超频（devmem 路径）、airoha NPU 界面
 - 概览页 CPU 频率 / 温度 / 编译时间全部正常显示（autocore + 直读内核节点）
-- 固件版本显示 **Mos R22a**（`openwrt_release` / `banner` / `os-release` 统一注入，不再显示 SNAPSHOT）
+- 固件版本显示 **Mos R23**（`openwrt_release` / `banner` / `os-release` 统一注入，不再显示 SNAPSHOT）
 - 中文界面（luci-i18n-zh-cn）、默认 MYOS-NEW（Mos）面板，另含可选 7Dollar 主题（Argon/Bootstrap 已移除）、kmod-tcp-bbr + kmod-sched（BBR + fq pacing）、R16b 统一调优（4 档 CPU 温控守护 + RPS/RFS/XPS + fq/BBR + NAPI/conntrack/TCP）
 - HG5585F-CT 带 WiFi 构建依赖 `gcc-riscv64-unknown-elf` / `binutils-riscv64-unknown-elf`（编译 MT7916 NPU 固件补丁），工作流已自动安装并在 prepare 阶段预检
 - QModem 全功能 v3.2.0（短信转发 / TTL 修整 / QFirehose）、USB 4G/5G 驱动栈（QMI/PPP/MT7xx）、FileBrowser、SMB 开箱即用、CPU 频率调节界面
@@ -49,6 +49,18 @@
   ```
 - 通用升级：LuCI「系统 → 备份/升级」上传对应 `.itb`，保留配置升级
 - 刷机有变砖风险，请自备 TTL 恢复手段
+
+## R23 变更（2026-12-30）
+
+- 手动天气城市定位升级到**三级行政区**：
+  - 城市搜索改用 Nominatim / OpenStreetMap，返回省、市、区县完整 `display_name`；
+  - 搜索允许输入省、市、区县或三级行政区名称，结果展示完整行政区层级；
+  - 选择后保存完整三级行政区名称与经纬度，侧栏天气显示所选三级行政区；
+  - 中国范围查询、中文结果、最多 8 条，并标注 OpenStreetMap 数据来源；
+  - 天气位置仍为手动选择，不使用自动定位。
+- 强化天气搜索弹窗居中：使用 `top:50%; left:50%; transform:translate(-50%,-50%)`；
+  `weather.js` / `style.css` 缓存版本更新到 R23，主题包 `PKG_RELEASE` 升到 16。
+- 版本升到 **R23**，正式版批次仍为 **B27**。
 
 ## R22a 变更（2026-12-30）
 

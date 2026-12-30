@@ -348,9 +348,10 @@ local weather_codes = {
     [95]="雷阵雨",[96]="雷暴伴冰雹",[99]="强雷暴伴冰雹"
 }
 
-local function weather_fetch_json(url)
+local function weather_fetch_json(url, agent)
     local sys, util, json = require "luci.sys", require "luci.util", require "luci.jsonc"
-    local body = sys.exec("curl -fsSL --max-time 8 -A 'Mos-Weather' " ..
+    agent = agent or "Mos-Weather"
+    local body = sys.exec("curl -fsSL --max-time 8 -A " .. util.shellquote(agent) .. " " ..
         util.shellquote(url) .. " 2>/dev/null") or ""
     if body == "" then return nil end
     local data = json.parse(body)
@@ -384,7 +385,7 @@ local function weather_place()
     local longitude=tonumber(uci:get("myos_weather","main","longitude"))
     if not latitude or not longitude then return nil end
     return {city=weather_text(uci:get("myos_weather","main","city"),80),
-        region=weather_text(uci:get("myos_weather","main","region"),120),
+        region=weather_text(uci:get("myos_weather","main","region"),240),
         country=weather_text(uci:get("myos_weather","main","country"),80),
         latitude=latitude,longitude=longitude}
 end
@@ -394,26 +395,33 @@ local function weather_same_place(cache, place)
         and tonumber(cache.longitude)==place.longitude
 end
 
+-- Nominatim/OSM returns province, city and district/county in display_name,
+-- including third-level Chinese administrative divisions.
 local function weather_search_url(query)
-    return "https://geocoding-api.open-meteo.com/v1/search?name="..weather_urlencode(query)..
-        "&count=8&language=zh&format=json"
+    return "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1"..
+        "&countrycodes=cn&limit=8&accept-language=zh-CN&q="..weather_urlencode(query)
 end
 
 function weather_search()
     local query=weather_text(luci.http.formvalue("q"))
     if #query<1 then return output({results={}}) end
-    local data=weather_fetch_json(weather_search_url(query))
+    local data=weather_fetch_json(weather_search_url(query),"Mos-Weather/1.0 (OpenWrt theme)")
     if type(data)~="table" then
         return output({results={},error="城市搜索暂不可用"})
     end
     local results={}
-    for _,row in ipairs(data.results or {}) do
-        local lat,lon=tonumber(row.latitude),tonumber(row.longitude)
+    for _,row in ipairs(data) do
+        local lat,lon=tonumber(row.lat),tonumber(row.lon)
         if lat and lon then
-            results[#results+1]={id=row.id,name=weather_text(row.name,80),
-                admin1=weather_text(row.admin1,120),admin2=weather_text(row.admin2,120),
-                country=weather_text(row.country,80),country_code=weather_text(row.country_code,8),
-                latitude=lat,longitude=lon,timezone=weather_text(row.timezone,80)}
+            local addr=type(row.address)=="table" and row.address or {}
+            local display=weather_text(row.display_name,240)
+            results[#results+1]={id=row.place_id and tostring(row.place_id) or "",
+                name=weather_text(row.name,80),display_name=display,region=display,
+                admin1=weather_text(addr.state or addr.province,80),
+                admin2=weather_text(addr.city or addr.county or addr.district,80),
+                country=weather_text(addr.country,80),country_code=weather_text(addr.country_code,8),
+                latitude=lat,longitude=lon,
+                timezone=weather_text(row.timezone,80)}
         end
     end
     return output({results=results})
@@ -421,7 +429,7 @@ end
 
 function weather_city()
     local city=weather_text(luci.http.formvalue("city"),80)
-    local region=weather_text(luci.http.formvalue("region"),120)
+    local region=weather_text(luci.http.formvalue("region"),240)
     local country=weather_text(luci.http.formvalue("country"),80)
     local latitude=tonumber(luci.http.formvalue("latitude"))
     local longitude=tonumber(luci.http.formvalue("longitude"))

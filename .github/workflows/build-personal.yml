@@ -176,4 +176,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "个人版精简固件 $(date +%Y%m%d-%H%M)" \
-            --notes "R22a（2026-12-30）：Mos app-shell 显式抑制 7Dollar 的 Appearance 菜单；版本 R22a，批次 P27。" || true
+            --notes "R23（2026-12-30）：天气城市搜索支持三级行政区并强制搜索框主题居中；版本 R23，批次 P27。" || true

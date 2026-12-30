@@ -369,7 +369,7 @@ body.myos-new :is(.nb-cellular,.nb-cellular-menu,.nb-cellular-form){
 .m-weather-head-actions{display:flex;align-items:center;gap:4px}
 .m-weather-city-btn{border:1px solid var(--m-line);border-radius:999px;background:transparent;color:var(--m-muted);font:inherit;font-size:.6rem;line-height:1;padding:3px 7px;cursor:pointer}
 .m-weather-city-btn:hover{color:var(--m-text);border-color:var(--m-accent)}
-.m-weather-dialog{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 28px));max-height:min(72vh,640px);overscroll-behavior:contain;border:1px solid var(--m-line,#d8dde5);border-radius:22px;background:var(--m-float,var(--m-surface,#fff));color:var(--m-text,#111);padding:22px;box-shadow:0 24px 80px #0007;z-index:3000;overflow:auto}
+.m-weather-dialog{position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);margin:0;width:min(560px,calc(100vw - 28px));max-height:min(72vh,640px);overscroll-behavior:contain;border:1px solid var(--m-line,#d8dde5);border-radius:22px;background:var(--m-float,var(--m-surface,#fff));color:var(--m-text,#111);padding:22px;box-shadow:0 24px 80px #0007;z-index:3000;overflow:auto}
 .m-weather-dialog::backdrop{background:#0008;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .m-weather-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .m-weather-dialog-head h2{margin:0;font-size:1.05rem}
@@ -385,3 +385,5 @@ body.myos-new :is(.nb-cellular,.nb-cellular-menu,.nb-cellular-form){
 .m-weather-result:hover{border-color:var(--m-accent);background:var(--m-blue-soft)}
 .m-weather-result strong{font-size:.86rem;font-weight:600}
 .m-weather-result small{color:var(--m-muted);font-size:.72rem}
+
+.m-weather-attribution{display:block;margin-top:12px;text-align:center;color:var(--m-muted);font-size:.64rem}

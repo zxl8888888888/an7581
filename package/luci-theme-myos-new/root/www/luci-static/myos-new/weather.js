@@ -57,7 +57,7 @@
    const button = node('button', 'm-weather-result');
    button.type = 'button';
    button.append(node('strong', '', item.name || '未知城市'));
-   const subtitle = [item.admin1, item.country].filter(Boolean).join(' · ');
+   const subtitle = item.display_name || [item.admin1, item.country].filter(Boolean).join(' · ');
    if (subtitle) button.append(node('small', '', subtitle));
    button.addEventListener('click', () => chooseCity(item));
    searchResults.append(button);
@@ -69,7 +69,7 @@
   setSearchMessage('正在保存…');
   try {
    const body = new URLSearchParams({
-    city: item.name || '', region: item.admin1 || '', country: item.country || '',
+    city: item.name || '', region: item.display_name || item.admin1 || '', country: item.country || '',
     latitude: String(item.latitude), longitude: String(item.longitude),
     token: (typeof L !== 'undefined' && L.env && L.env.token) || ''
    });
@@ -135,12 +135,12 @@
   close.type = 'button';
   close.addEventListener('click', closeSearch);
   head.append(title, close);
-  const hint = node('p', 'm-weather-dialog-hint', '输入城市名称搜索并选择。天气位置会保存到设备，不使用自动定位。');
+  const hint = node('p', 'm-weather-dialog-hint', '输入省、市、区县或三级行政区名称后搜索选择。天气位置会保存到设备，不使用自动定位。');
   const form = node('form', 'm-weather-search');
   form.setAttribute('role', 'search');
   searchInput = node('input', 'm-weather-search-input');
   searchInput.type = 'search';
-  searchInput.placeholder = '搜索城市，例如：上海';
+  searchInput.placeholder = '搜索城市 / 区县，例如：上海浦东';
   searchInput.autocomplete = 'off';
   searchInput.setAttribute('aria-label', '搜索城市');
   const submit = node('button', 'm-weather-search-submit', '搜索');
@@ -149,7 +149,7 @@
   form.addEventListener('submit', event => { event.preventDefault(); runSearch(); });
   searchStatus = node('p', 'm-weather-search-status', '');
   searchResults = node('div', 'm-weather-results');
-  dialog.append(head, hint, form, searchStatus, searchResults);
+  dialog.append(head, hint, form, searchStatus, searchResults, node('small', 'm-weather-attribution', '行政区数据 © OpenStreetMap contributors'));
   dialog.addEventListener('click', event => { if (event.target === dialog) closeSearch(); });
   dialog.addEventListener('close', () => {
    const old = dialog;
@@ -192,7 +192,7 @@
    main.append(node('strong', '', num(data.temperature, '°')), node('span', 'm-sidebar-weather-condition', data.weather || '天气未知'));
    const when = data.updated ? new Date(data.updated * 1000).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '--:--';
    card.append(main,
-    node('div', 'm-sidebar-weather-city', data.city || '未知地区'),
+    node('div', 'm-sidebar-weather-city', data.region || data.city || '未知地区'),
     node('div', 'm-sidebar-weather-meta', '湿度 ' + num(data.humidity, '%') + ' · 高 ' + num(data.high, '°') + ' / 低 ' + num(data.low, '°')),
     node('small', 'm-sidebar-weather-updated', '更新 ' + when + (error ? ' · 重试中' : '')));
   }

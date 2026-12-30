@@ -196,4 +196,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "HG5382A / HG5585F-CT / MD / XG-140G-MD 定制版 $(date +%Y%m%d-%H%M)" \
-            --notes "R22a（2026-12-30）：Mos app-shell 显式抑制 7Dollar 的 admin/system/appearance 菜单，修复切回 Mos 后系统栏仍显示 Appearance；版本 R22a，正式版批次 B27。" || true
+            --notes "R23（2026-12-30）：天气城市搜索改用 Nominatim，定位并显示省市区县三级行政区；搜索弹窗强制主题视口居中；版本 R23，正式版批次 B27。" || true
