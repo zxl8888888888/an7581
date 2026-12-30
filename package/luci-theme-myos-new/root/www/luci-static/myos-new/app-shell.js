@@ -74,7 +74,7 @@
    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
   }
  });
- const suppressed=new Set(['admin/myos','admin/modeminfo','admin/home','admin/status/c5800','admin/status/c2000max','admin/status/c2000ultra','admin/status/nbcpe','admin/status/c8']);
+ const suppressed=new Set(['admin/myos','admin/modeminfo','admin/home','admin/status/c5800','admin/status/c2000max','admin/status/c2000ultra','admin/status/nbcpe','admin/status/c8','admin/system/appearance']);
  const drawings={
   home:'M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9',
   close:'M6 6l12 12M18 6 6 18',

@@ -57,7 +57,7 @@ class ModelConfigTest(unittest.TestCase):
         self.assertNotIn(forbidden, self.build)
 
     def test_revision_is_r16i(self):
-        self.assertEqual((REPO / "config/REVISION").read_text().strip(), "22")
+        self.assertEqual((REPO / "config/REVISION").read_text().strip(), "22a")
 
     def test_r13a_firmware_name_preserves_suffix(self):
         import subprocess
@@ -65,7 +65,7 @@ class ModelConfigTest(unittest.TestCase):
             ["bash", "-c", "source scripts/name-firmware.sh; firmware_basename xg-140g-md config/REVISION"],
             cwd=REPO, text=True,
         ).strip()
-        self.assertIn("-R22-", out)
+        self.assertIn("-R22a-", out)
 
     def test_r16_firmware_version_replaces_snapshot(self):
         # patch-version.sh 必须把上游 version.mk 的 SNAPSHOT/PonWrt 默认值
@@ -87,7 +87,7 @@ class ModelConfigTest(unittest.TestCase):
                 text=True,
             )
             patched = vmf.read_text()
-            self.assertIn("VERSION_NUMBER),R22)", patched)
+            self.assertIn("VERSION_NUMBER),R22a)", patched)
             self.assertIn("VERSION_DIST),Mos)", patched)
             self.assertNotIn(",SNAPSHOT)", patched)
             self.assertNotIn(",PonWrt)", patched)
@@ -306,6 +306,11 @@ class ModelConfigTest(unittest.TestCase):
             text = (REPO / script).read_text()
             self.assertIn("scripts/pin-onu-feed.sh", text, script)
             self.assertIn('"$SRC/feeds/packages/lang/rust"', text, script)
+
+    def test_r22a_mos_appearance_menu_suppressed(self):
+        shell = (REPO / "package/luci-theme-myos-new/root/www/luci-static/myos-new/app-shell.js").read_text()
+        self.assertIn("'admin/system/appearance'", shell)
+        self.assertIn("admin/status/c8','admin/system/appearance'", shell)
 
     def test_r22_appearance_menu_only_in_7dollar(self):
         import json
@@ -634,7 +639,7 @@ class ModelConfigTest(unittest.TestCase):
         footer = (root / "root/usr/share/ucode/luci/template/themes/myos-new/footer.ut").read_text()
         login = (root / "root/usr/share/ucode/luci/template/themes/myos-new/sysauth.ut").read_text()
         controller = (root / "root/usr/lib/lua/luci/controller/myos_new.lua").read_text()
-        self.assertIn("app-shell.js?v=20261216-r15", footer)
+        self.assertIn("app-shell.js?v=20261230-r22a", footer)
         self.assertNotIn("shell.js?v=20261112", footer)
         self.assertTrue((root / "root/www/luci-static/myos-new/app-shell.js").exists())
         self.assertFalse((root / "root/www/luci-static/myos-new/shell.js").exists())

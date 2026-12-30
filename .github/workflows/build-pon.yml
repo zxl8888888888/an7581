@@ -177,4 +177,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "个人版光猫固件 $(date +%Y%m%d-%H%M)" \
-            --notes "R22（2026-12-30）：修复 MOS 主题下系统菜单 Appearance 不适配，7Dollar Appearance 菜单仅在 7Dollar 主题启用时显示；版本 R22，批次 M27。" || true
+            --notes "R22a（2026-12-30）：Mos app-shell 显式抑制 7Dollar 的 Appearance 菜单；版本 R22a，批次 M27。" || true

@@ -196,4 +196,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "HG5382A / HG5585F-CT / MD / XG-140G-MD 定制版 $(date +%Y%m%d-%H%M)" \
-            --notes "R22（2026-12-30）：修复 MOS 主题下系统菜单 Appearance 不适配，7Dollar Appearance 菜单仅在 7Dollar 主题启用时显示；版本 R22，正式版批次 B27。" || true
+            --notes "R22a（2026-12-30）：Mos app-shell 显式抑制 7Dollar 的 admin/system/appearance 菜单，修复切回 Mos 后系统栏仍显示 Appearance；版本 R22a，正式版批次 B27。" || true
