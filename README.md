@@ -27,7 +27,7 @@
 - 常用插件：SmartDNS / UPnP / SQM 智能队列（全中文）
 - EIP93 硬件加密引擎 + cryptodev、AN7581 ARM64/NEON/BS 软件 AES、CPU 超频（devmem 路径）、airoha NPU 界面
 - 概览页 CPU 频率 / 温度 / 编译时间全部正常显示（autocore + 直读内核节点）
-- 固件版本显示 **Mos R20**（`openwrt_release` / `banner` / `os-release` 统一注入，不再显示 SNAPSHOT）
+- 固件版本显示 **Mos R21**（`openwrt_release` / `banner` / `os-release` 统一注入，不再显示 SNAPSHOT）
 - 中文界面（luci-i18n-zh-cn）、默认 MYOS-NEW（Mos）面板，另含可选 7Dollar 主题（Argon/Bootstrap 已移除）、kmod-tcp-bbr + kmod-sched（BBR + fq pacing）、R16b 统一调优（4 档 CPU 温控守护 + RPS/RFS/XPS + fq/BBR + NAPI/conntrack/TCP）
 - HG5585F-CT 带 WiFi 构建依赖 `gcc-riscv64-unknown-elf` / `binutils-riscv64-unknown-elf`（编译 MT7916 NPU 固件补丁），工作流已自动安装并在 prepare 阶段预检
 - QModem 全功能 v3.2.0（短信转发 / TTL 修整 / QFirehose）、USB 4G/5G 驱动栈（QMI/PPP/MT7xx）、FileBrowser、SMB 开箱即用、CPU 频率调节界面
@@ -49,6 +49,16 @@
   ```
 - 通用升级：LuCI「系统 → 备份/升级」上传对应 `.itb`，保留配置升级
 - 刷机有变砖风险，请自备 TTL 恢复手段
+
+## R21 变更（2026-12-30）
+
+- **无 Wi-Fi 机型彻底移除 MOS 主题的「无线网络」卡片**：
+  - `wireless_supported=false` 时，布局层的 `available('wifi')` 返回 false；
+  - 无线网络卡片不再显示，也不再渲染无线卡片内容；
+  - 「添加 / 隐藏卡片」选项同步过滤掉「无线网络」，不再提供开关；
+  - HG5585F-CT（有 Wi-Fi）保持无线卡片和选项；
+  - 布局脚本缓存版本更新到 R21。
+- 主题包 `PKG_RELEASE` 升到 14；版本升到 **R21**，正式版批次仍为 **B27**。
 
 ## R20 变更（2026-12-30）
 

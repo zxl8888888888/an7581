@@ -84,7 +84,7 @@
     state.hidden=(Array.isArray(data.hidden)?data.hidden:[]).filter(n=>Object.hasOwn(parts,n)&&n!=='controls');
    }}catch(_){}
   }
-  const available=()=>true;
+  const available=n=>!(n==='wifi'&&app.previous?.wireless_supported===false);
   function reconcile(d){
    if(d?.profile&&d.profile!==model){model=d.profile;key='myos-liquid-layout-v4:'+model;load();apply();return;}
    let visibilityChanged=false;

@@ -196,4 +196,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "HG5382A / HG5585F-CT / MD / XG-140G-MD 定制版 $(date +%Y%m%d-%H%M)" \
-            --notes "R20（2026-12-30）：侧栏天气去除自动定位，改为主题内居中搜索的手动城市选择，城市保存 UCI myos_weather；版本 R20，正式版批次 B27。" || true
+            --notes "R21（2026-12-30）：无 Wi-Fi 机型彻底删除 MOS 主题无线网络卡片与添加/隐藏卡片里的无线网络选项；有 Wi-Fi 的 HG5585F-CT 保持；版本 R21，正式版批次 B27。" || true
