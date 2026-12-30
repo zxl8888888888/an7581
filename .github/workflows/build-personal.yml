@@ -176,4 +176,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "个人版精简固件 $(date +%Y%m%d-%H%M)" \
-            --notes "R19（2026-12-27）：无 Wi-Fi 的 XG-040G-MD 主题状态巡检不采集 wireless/iwinfo；版本 R19，批次 P27。" || true
+            --notes "R20（2026-12-30）：侧栏天气改为手动搜索选择城市（去除自动定位，搜索框主题居中）；版本 R20，批次 P27。" || true

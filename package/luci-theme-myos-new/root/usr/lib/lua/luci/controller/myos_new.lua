@@ -15,6 +15,8 @@ function index()
     entry({"admin", "myos", "theme_install"}, post("theme_install")).leaf = true
     entry({"admin", "myos", "theme_install_status"}, call("theme_install_status")).leaf = true
     entry({"admin", "myos", "weather"}, call("weather")).leaf = true
+    entry({"admin", "myos", "weather_search"}, call("weather_search")).leaf = true
+    entry({"admin", "myos", "weather_city"}, call("weather_city")).leaf = true
 end
 
 local function device_profile(board)
@@ -364,51 +366,117 @@ local function weather_read_cache()
     return nil
 end
 
-local function weather_locate()
-    for _, url in ipairs({"https://ipwho.is/", "https://ipapi.co/json/"}) do
-        local data = weather_fetch_json(url)
-        if data then
-            local lat, lon = tonumber(data.latitude), tonumber(data.longitude)
-            if lat and lon then
-                local city = data.city or data.region or data.country_name or "未知"
-                return {city=city, region=data.region or "", latitude=lat, longitude=lon}
-            end
+local function weather_text(value, limit)
+    value=tostring(value or ""):match("^%s*(.-)%s*$") or ""
+    if limit and #value>limit then value=value:sub(1,limit) end
+    return value
+end
+
+local function weather_urlencode(value)
+    return (tostring(value or ""):gsub("([^%w%-_%.~])",function(c)
+        return string.format("%%%02X",string.byte(c))
+    end))
+end
+
+local function weather_place()
+    local uci=require "luci.model.uci".cursor()
+    local latitude=tonumber(uci:get("myos_weather","main","latitude"))
+    local longitude=tonumber(uci:get("myos_weather","main","longitude"))
+    if not latitude or not longitude then return nil end
+    return {city=weather_text(uci:get("myos_weather","main","city"),80),
+        region=weather_text(uci:get("myos_weather","main","region"),120),
+        country=weather_text(uci:get("myos_weather","main","country"),80),
+        latitude=latitude,longitude=longitude}
+end
+
+local function weather_same_place(cache, place)
+    return type(cache)=="table" and tonumber(cache.latitude)==place.latitude
+        and tonumber(cache.longitude)==place.longitude
+end
+
+local function weather_search_url(query)
+    return "https://geocoding-api.open-meteo.com/v1/search?name="..weather_urlencode(query)..
+        "&count=8&language=zh&format=json"
+end
+
+function weather_search()
+    local query=weather_text(luci.http.formvalue("q"))
+    if #query<1 then return output({results={}}) end
+    local data=weather_fetch_json(weather_search_url(query))
+    if type(data)~="table" then
+        return output({results={},error="城市搜索暂不可用"})
+    end
+    local results={}
+    for _,row in ipairs(data.results or {}) do
+        local lat,lon=tonumber(row.latitude),tonumber(row.longitude)
+        if lat and lon then
+            results[#results+1]={id=row.id,name=weather_text(row.name,80),
+                admin1=weather_text(row.admin1,120),admin2=weather_text(row.admin2,120),
+                country=weather_text(row.country,80),country_code=weather_text(row.country_code,8),
+                latitude=lat,longitude=lon,timezone=weather_text(row.timezone,80)}
         end
     end
-    return nil
+    return output({results=results})
+end
+
+function weather_city()
+    local city=weather_text(luci.http.formvalue("city"),80)
+    local region=weather_text(luci.http.formvalue("region"),120)
+    local country=weather_text(luci.http.formvalue("country"),80)
+    local latitude=tonumber(luci.http.formvalue("latitude"))
+    local longitude=tonumber(luci.http.formvalue("longitude"))
+    if city=="" or not latitude or latitude<-90 or latitude>90
+        or not longitude or longitude<-180 or longitude>180 then
+        return output({error="城市参数无效"})
+    end
+    local uci=require "luci.model.uci".cursor()
+    if not uci:get("myos_weather","main") then uci:add("myos_weather","main","main") end
+    uci:set("myos_weather","main","city",city)
+    uci:set("myos_weather","main","region",region)
+    uci:set("myos_weather","main","country",country)
+    uci:set("myos_weather","main","latitude",string.format("%.6f",latitude))
+    uci:set("myos_weather","main","longitude",string.format("%.6f",longitude))
+    uci:commit("myos_weather")
+    os.remove("/tmp/myos-weather-cache.json")
+    return output({ok=true,city=city,region=region,country=country})
 end
 
 function weather()
-    local fs = require "nixio.fs"
+    local fs = require("nixio.fs")
     local cache = "/tmp/myos-weather-cache.json"
     local refresh = luci.http.formvalue("refresh") == "1"
+    local place = weather_place()
+    if not place then
+        return output({need_city=true,error="请选择城市"})
+    end
     local old = weather_read_cache()
+    if old and not weather_same_place(old, place) then old = nil end
     local now = os.time()
     if not refresh and old and now - old.updated < 1800 then
         return output(old)
     end
-    local geo = weather_locate()
-    local data = nil
-    if geo then
-        local url = string.format("https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f" ..
-            "&current=temperature_2m,relative_humidity_2m,weather_code" ..
-            "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1",
-            geo.latitude, geo.longitude)
-        data = weather_fetch_json(url)
-    end
+    local url = string.format("https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f" ..
+        "&current=temperature_2m,relative_humidity_2m,weather_code" ..
+        "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1",
+        place.latitude, place.longitude)
+    local data = weather_fetch_json(url)
     if not data or not data.current then
         if old then
             old.error = "天气更新失败，稍后重试"
             old.stale = true
             return output(old)
         end
-        return output({error="无法定位或获取天气，5 分钟后重试"})
+        return output({error="天气更新失败，稍后重试",city=place.city,
+            region=place.region,country=place.country})
     end
     local cur, daily = data.current or {}, data.daily or {}
     local highs, lows = daily.temperature_2m_max or {}, daily.temperature_2m_min or {}
     local result = {
-        city = geo.city or "未知",
-        region = geo.region or "",
+        city = place.city,
+        region = place.region,
+        country = place.country,
+        latitude = place.latitude,
+        longitude = place.longitude,
         temperature = tonumber(cur.temperature_2m),
         humidity = tonumber(cur.relative_humidity_2m),
         weather = weather_codes[tonumber(cur.weather_code)] or "未知",
