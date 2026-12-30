@@ -57,7 +57,7 @@ class ModelConfigTest(unittest.TestCase):
         self.assertNotIn(forbidden, self.build)
 
     def test_revision_is_r16i(self):
-        self.assertEqual((REPO / "config/REVISION").read_text().strip(), "21")
+        self.assertEqual((REPO / "config/REVISION").read_text().strip(), "22")
 
     def test_r13a_firmware_name_preserves_suffix(self):
         import subprocess
@@ -65,7 +65,7 @@ class ModelConfigTest(unittest.TestCase):
             ["bash", "-c", "source scripts/name-firmware.sh; firmware_basename xg-140g-md config/REVISION"],
             cwd=REPO, text=True,
         ).strip()
-        self.assertIn("-R21-", out)
+        self.assertIn("-R22-", out)
 
     def test_r16_firmware_version_replaces_snapshot(self):
         # patch-version.sh 必须把上游 version.mk 的 SNAPSHOT/PonWrt 默认值
@@ -87,7 +87,7 @@ class ModelConfigTest(unittest.TestCase):
                 text=True,
             )
             patched = vmf.read_text()
-            self.assertIn("VERSION_NUMBER),R21)", patched)
+            self.assertIn("VERSION_NUMBER),R22)", patched)
             self.assertIn("VERSION_DIST),Mos)", patched)
             self.assertNotIn(",SNAPSHOT)", patched)
             self.assertNotIn(",PonWrt)", patched)
@@ -306,6 +306,14 @@ class ModelConfigTest(unittest.TestCase):
             text = (REPO / script).read_text()
             self.assertIn("scripts/pin-onu-feed.sh", text, script)
             self.assertIn('"$SRC/feeds/packages/lang/rust"', text, script)
+
+    def test_r22_appearance_menu_only_in_7dollar(self):
+        import json
+        menu = json.loads((REPO / "package/luci-theme-7dollar/root/usr/share/luci/menu.d/luci-theme-7dollar.json").read_text())
+        dep = menu["admin/system/appearance"]["depends"]
+        self.assertEqual(dep["uci"]["luci"]["main"]["mediaurlbase"], "/luci-static/7dollar")
+        self.assertIn("luci-theme-7dollar", dep["acl"])
+        self.assertIn("PKG_RELEASE:=2", (REPO / "package/luci-theme-7dollar/Makefile").read_text())
 
     def test_r21_no_wifi_card_and_picker_option_removed(self):
         layout = (REPO / "package/luci-theme-myos-new/root/www/luci-static/myos-new/layout.js").read_text()

@@ -27,7 +27,7 @@
 - 常用插件：SmartDNS / UPnP / SQM 智能队列（全中文）
 - EIP93 硬件加密引擎 + cryptodev、AN7581 ARM64/NEON/BS 软件 AES、CPU 超频（devmem 路径）、airoha NPU 界面
 - 概览页 CPU 频率 / 温度 / 编译时间全部正常显示（autocore + 直读内核节点）
-- 固件版本显示 **Mos R21**（`openwrt_release` / `banner` / `os-release` 统一注入，不再显示 SNAPSHOT）
+- 固件版本显示 **Mos R22**（`openwrt_release` / `banner` / `os-release` 统一注入，不再显示 SNAPSHOT）
 - 中文界面（luci-i18n-zh-cn）、默认 MYOS-NEW（Mos）面板，另含可选 7Dollar 主题（Argon/Bootstrap 已移除）、kmod-tcp-bbr + kmod-sched（BBR + fq pacing）、R16b 统一调优（4 档 CPU 温控守护 + RPS/RFS/XPS + fq/BBR + NAPI/conntrack/TCP）
 - HG5585F-CT 带 WiFi 构建依赖 `gcc-riscv64-unknown-elf` / `binutils-riscv64-unknown-elf`（编译 MT7916 NPU 固件补丁），工作流已自动安装并在 prepare 阶段预检
 - QModem 全功能 v3.2.0（短信转发 / TTL 修整 / QFirehose）、USB 4G/5G 驱动栈（QMI/PPP/MT7xx）、FileBrowser、SMB 开箱即用、CPU 频率调节界面
@@ -49,6 +49,16 @@
   ```
 - 通用升级：LuCI「系统 → 备份/升级」上传对应 `.itb`，保留配置升级
 - 刷机有变砖风险，请自备 TTL 恢复手段
+
+## R22 变更（2026-12-30）
+
+- 修复 MOS 主题下「系统 → Appearance」不适配的问题：
+  - 7Dollar 的 `admin/system/appearance` 菜单原本只依赖 ACL，未判断当前主题；
+  - 增加 UCI `luci.main.mediaurlbase = /luci-static/7dollar` 依赖；
+  - 使用 Mos 主题时不再显示仅属于 7Dollar 的 Appearance 菜单，避免打开没有对应样式的 7Dollar 页面；
+  - 切换到 7Dollar 主题后该菜单正常显示并使用 7Dollar 样式；
+  - 7Dollar 主题包 `PKG_RELEASE` 升到 2。
+- 版本升到 **R22**，正式版批次仍为 **B27**。
 
 ## R21 变更（2026-12-30）
 

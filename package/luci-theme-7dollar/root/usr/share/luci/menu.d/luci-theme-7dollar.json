@@ -61,7 +61,14 @@
 			"path": "7dollar/appearance"
 		},
 		"depends": {
-			"acl": [ "luci-theme-7dollar" ]
+			"acl": [ "luci-theme-7dollar" ],
+			"uci": {
+				"luci": {
+					"main": {
+						"mediaurlbase": "/luci-static/7dollar"
+					}
+				}
+			}
 		}
 	}
 }
