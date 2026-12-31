@@ -1,4 +1,4 @@
-# ZTE F7005MV3 — ZWRT 定制固件（MYOS-NEW/Vantage 主题 + OpenClash + UPnP/PCP）R23
+# ZTE F7005MV3 — ZWRT 定制固件（MYOS-NEW/Vantage 主题 + OpenClash + UPnP/PCP）v4.9
 
 基于 [fxfall/ZWRT](https://github.com/fxfall/ZWRT)（ImmortalWrt 25.12 / Linux 7.3 / ZX279133，固定提交 `770b9f0c`）
 为 **中兴 ZXHN F7005MV3（中国移动 10G PON 光猫，无 Wi-Fi，双 USB）** 定制的固件。
@@ -27,18 +27,18 @@
 
 ## 固件下载
 
-在 [Releases](../../releases) 下载 R23 固件（标签 `7005mv3-R23`）。
+在 [Releases](../../releases) 下载 v4.9 固件（标签 `v4.9`，版本号与 [zte-7015tv3](https://github.com/zxl8888888888/zte-7015tv3) 同步）。
 
 | 文件 | 用途 |
 | :--- | :--- |
-| `zwrt-f7005mv3-R23-sysupgrade.bin` | **正式固件**，LuCI / 系统升级用这个 |
-| `zwrt-f7005mv3-R23-initramfs.itb` | 内存版，仅用于 TFTP 引导/救砖（**不能写入 16 MB kernel 槽，也不能当 sysupgrade 包**） |
+| `zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin` | **正式固件**，LuCI / 系统升级用这个 |
+| `zwrt-f7005mv3-openclash-myos-v4.9-initramfs.itb` | 内存版，仅用于 TFTP 引导/救砖（**不能写入 16 MB kernel 槽，也不能当 sysupgrade 包**） |
 
-校验（release `7005mv3-R23`）：
+校验（release `v4.9`）：
 
 ```
-sysupgrade.bin  0316bce1b88a20517bbd357d05b09d36e0cbdaeacc7e0a881101f03f0458aa5a  (27,248,912 bytes)
-initramfs.itb   5aafde3bd8518992f6e6f574f97db9d9bf74851f38607b03c4e844ec7e9051ab  (24,772,916 bytes)
+sysupgrade.bin  80fbb519936ddbca7ea6f0c9b684df160709b7d5549b9ae7e215194d19748017  (27,248,923 bytes)
+initramfs.itb   f6cebc67f16c45853b47b18b0264346deaa621625e45921f6256cd0341080497  (24,773,780 bytes)
 ```
 
 > ⚠️ **`initramfs.itb` 绝不能通过 LuCI / `sysupgrade` 刷写**。它只能通过 TFTP/U-Boot 引导到内存。
@@ -61,7 +61,7 @@ initramfs.itb   5aafde3bd8518992f6e6f574f97db9d9bf74851f38607b03c4e844ec7e9051ab
 
 ### A. 已经跑 ZWRT / 本固件（最简单）
 
-LuCI → 系统 → 备份/固件升级 → 选 `zwrt-f7005mv3-R23-sysupgrade.bin` → **建议保留配置** → 刷写。
+LuCI → 系统 → 备份/固件升级 → 选 `zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin` → **建议保留配置** → 刷写。
 通常 1–2 分钟后重启（备份配置较慢时请多等一会儿），浏览器 `⌘⇧R` 强刷。
 
 > 覆盖安装时，请确认设备已是 ZWRT 的 249 MiB 分区布局（`16 MiB kernel @ 0x700000 + 233 MiB ubi @ 0x1700000`）。
@@ -74,11 +74,11 @@ LuCI → 系统 → 备份/固件升级 → 选 `zwrt-f7005mv3-R23-sysupgrade.bi
 
 ## 版本记录
 
-- **R23**（2026-12-31）
-  - 首次发布 **F7005MV3** 固件（标签 `7005mv3-R23`），完整复刻 `zte-7015tv3` v4.9 的全部功能：
+- **v4.9**（2026-12-31）
+  - 首次发布 **F7005MV3** 固件（标签 `v4.9`），完整复刻 `zte-7015tv3` v4.9 的全部功能，版本号与 7015tv3 保持一致（以后编译直接跟随 7015tv3 版本号）：
     MYOS-NEW 无 Wi-Fi 主题（r12）+ Vantage 主题/Dashboard、手动城市天气（区县级，本地行政区数据）、主题列表与升级保留修复、Vantage 下 MYOS 首页适配、Mos 登录页/导航修复、下拉菜单遮挡修复、OpenClash 0.48.002、UPnP IGD + PCP/NAT-PMP 默认启用、NPU 硬件 offload 首次启动迁移、拒绝原始 FIT 升级包、内置 `oaf.db`（887 应用 / 1466 域名）、LAN DHCP 默认开启
   - 机型适配：目标配置切到 `zte_f7005mv3`；`model_has_wireless` 加入 `f7005mv3`；F7005MV3 DTS 的 `u-boot` 分区改为可写（与 7015tv3 一致）
-  - 版本号注入：`patches/0017-version-r23.patch` 把 `include/version.mk` 的默认 `VERSION_NUMBER` 改为 `R23`、`VERSION_CODE` 改为构建日期 `20261231`，固件内 `openwrt_release` / banner 显示 `ZWRT R23`（不再显示 SNAPSHOT）
+  - 版本标识与 7015tv3 v4.9 一致：固件内部保持上游默认 `ZWRT 25.12-SNAPSHOT 1`（不注入额外版本号），发布标签与文件名使用 `v4.9`
   - 继承 7015tv3 v4.9 的天气区县搜索、v4.8 下拉菜单修复、v4.7 NPU offload 迁移、v4.2 raw FIT 升级保护等全部改动
 
 ## 本仓库相对上游的改动
@@ -105,7 +105,6 @@ LuCI → 系统 → 备份/固件升级 → 选 `zwrt-f7005mv3-R23-sysupgrade.bi
 | 天气手动搜索省/市/区县（本地数据），弹窗居中 | `patches/0016-myos-weather-district.patch`、`weather/china_admin_divisions.json` |
 | 首次启动启用 UPnP IGD + PCP/NAT-PMP | `patches/uci-defaults/99-zz-upnp-pcp` |
 | ZTE SQM 应用特征库 `oaf.db`（887 应用 / 1466 域名，ZOAF v2） | `oaf/oaf.db` |
-| 固件版本标识改为 `ZWRT R23 20261231`（替换 SNAPSHOT） | `patches/0017-version-r23.patch` |
 | 定制主题/界面/OpenClash 包 | 见 `docs/BUILD.md` |
 | 完整 `.config`（含所有开关） | `config/zwrt-f7005mv3-openclash-myos.config` |
 | 自制工具：TFTP 接收器、串口代理等 | `tools/` |

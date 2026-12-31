@@ -107,10 +107,10 @@ ZX279133 的移植只有 F7615MV30 一版；F7005MV3 那套按自己的分区表
 
 ### 恢复步骤
 
-1. TTL 进 U-Boot，TFTP 引导 RAM initramfs（`zwrt-f7005mv3-R23-initramfs.itb`）：
+1. TTL 进 U-Boot，TFTP 引导 RAM initramfs（`zwrt-f7005mv3-openclash-myos-v4.9-initramfs.itb`）：
 
    ```
-   tftpboot 0x88000000 zwrt-f7005mv3-R23-initramfs.itb
+   tftpboot 0x88000000 zwrt-f7005mv3-openclash-myos-v4.9-initramfs.itb
    bootm 0x88000000#config-1
    ```
 
@@ -127,10 +127,10 @@ ZX279133 的移植只有 F7615MV30 一版；F7005MV3 那套按自己的分区表
 3. 重建 UBI，并刷**正式** sysupgrade 包：
 
    ```
-   # 先把 zwrt-f7005mv3-R23-sysupgrade.bin 放到 /tmp；不要放 initramfs.itb
+   # 先把 zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin 放到 /tmp；不要放 initramfs.itb
    ubidetach -m 4 2>/dev/null
    ubiformat /dev/mtd4 -y
-   sysupgrade -n /tmp/zwrt-f7005mv3-R23-sysupgrade.bin
+   sysupgrade -n /tmp/zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin
    ```
 
    不需要手动建 UBI 卷；`sysupgrade` 会把 kernel 写入 mtd3，并创建 `rootfs` + `rootfs_data`。
