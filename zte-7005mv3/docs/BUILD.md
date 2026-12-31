@@ -1,7 +1,7 @@
 # 编译说明
 
 本仓库不包含完整的 OpenWrt 源码树，只包含「相对上游的改动 + 完整 .config + 自制工具」。
-按下面步骤即可复现 F7005MV3 的 v4.9 固件（版本号与 zte-7015tv3 同步）。
+按下面步骤即可复现 F7005MV3 的 R23 固件。
 
 ## 环境
 
@@ -100,9 +100,12 @@ install -D -m644 weather/china_admin_divisions.json \
       target/linux/zte/base-files/etc/myos-weather/china_admin_divisions.json
 install -D -m644 weather/LICENSE \
       target/linux/zte/base-files/etc/myos-weather/LICENSE
+#    i) 版本标识改为 ZWRT R23 20261231（替换 25.12-SNAPSHOT）
+patch -p1 < patches/0017-version-r23.patch
+
 # 5. 配置
 cp config/zwrt-f7005mv3-openclash-myos.config .config
-printf '1\n' > version            # 避免没有 .git 时 REVISION 变成 ~unknown 被 apk 拒绝
+printf '1\n' > version            # 数字版本号；避免没有 .git 时 REVISION 变成 ~unknown 被 apk 拒绝
 make defconfig
 
 # 6. 编译
@@ -114,14 +117,15 @@ make -j8
 `zwrt-zte-zx279133-zte_f7005mv3-initramfs.itb` 与
 `zwrt-zte-zx279133-zte_f7005mv3-squashfs-sysupgrade.bin`。
 
-发布到 GitHub Release 时重命名为（版本号跟随 zte-7015tv3，当前 v4.9）：
-`zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin` 与 `zwrt-f7005mv3-openclash-myos-v4.9-initramfs.itb`。
+发布到 GitHub Release 时重命名为：
+`zwrt-f7005mv3-R23-sysupgrade.bin` 与 `zwrt-f7005mv3-R23-initramfs.itb`。
 
-## 配置要点（v4.9）
+## 配置要点（R23）
 
 - `CONFIG_TARGET_zte_zx279133_DEVICE_zte_f7005mv3=y`（`CONFIG_TARGET_PROFILE="DEVICE_zte_f7005mv3"`）
-- 版本标识与 zte-7015tv3 v4.9 一致：不修改 `include/version.mk`，固件内显示上游默认 `ZWRT 25.12-SNAPSHOT 1`；
-  v4.9 只用于 Release 标签与固件文件名（`version` 文件必须保持数字 `1`，因为 apk 要求 `base-files` 包版本 `日期.随机~REVISION` 的 `~` 后必须是数字）
+- `patches/0017-version-r23.patch`：`include/version.mk` 的默认 `VERSION_NUMBER=R23`、`VERSION_CODE=20261231`；
+  `/etc/openwrt_release` 为 `DISTRIB_RELEASE='R23'`、`DISTRIB_DESCRIPTION='ZWRT R23 20261231'`，banner 显示 `ZWRT R23, 20261231`
+  （`version` 文件保持数字 `1`，因为 apk 要求 `base-files` 包版本 `日期.随机~REVISION` 的 `~` 后必须是数字）
 - `CONFIG_PACKAGE_luci-theme-myos-new=y`（r12 无 Wi-Fi 主题 + no-wireless 补丁，含 `f7005mv3`）
 - `CONFIG_PACKAGE_luci-theme-vantage=y`、`CONFIG_PACKAGE_luci-app-vantage=y`（Vantage 1.5.1，主题 + Dashboard）
 - `CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=y`、`CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y`（Vantage 中文语言包）
@@ -142,13 +146,12 @@ make -j8
 | 现象 | 原因 | 处理 |
 | :--- | :--- | :--- |
 | `configure: error: you should not run configure as root` | root 编译被 tar configure 拒绝 | 建普通用户、`chown -R` 后用 builder 编译 |
-| `apk mkpkg ... package version is invalid`（`…~unknown` 或 `…~abc`） | 源码没有 `.git` 时回落 `unknown`；`version` 写非数字时 `~` 后不合法 | `version` 文件写数字 `1`，不要注入非数字版本号 |
+| `apk mkpkg ... package version is invalid`（`…~unknown` 或 `…~R23`） | 源码没有 `.git` 时回落 `unknown`；`version` 写非数字（如 `R23`）时 `~` 后不合法 | `version` 文件写数字 `1`，R23 通过 `patches/0017-version-r23.patch` 注入 |
 | `Could not resolve host` | 容器 DNS 失效（colima 重启后） | `printf 'nameserver 223.5.5.5\nnameserver 1.1.1.1\n' > /etc/resolv.conf` |
 | `make download` 卡死 | 某些源零速率 | curl 加 `--max-time`/`--speed-limit`，并设 `DOWNLOAD_MIRROR=https://sources.cdn.openwrt.org` |
 | 两个 `make -j8` 同时跑 | 前一次失败后的子任务还在跑 | 杀干净旧进程树再重跑 |
 | `tmp` / 权限错误 | 清理 `tmp` 后 `/build` 所有者变了 | `chown -R builder:builder /build` |
 | 切到 `zte_f7005mv3` 后 kernel 重新解包编译 | 目标 DTS/配置变化导致 `target/linux` 重新编译 | 正常现象，等待编译完成 |
-| 版本号要不要跟着 7015tv3 改 | 本固件发布号与 zte-7015tv3 版本号同步（当前 v4.9） | 只改 Release 标签/文件名，不改固件内部默认版本 |
 
 更多主题/Vantage/天气/OpenClash 的坑见 [zte-7015tv3 docs/BUILD.md](https://github.com/zxl8888888888/zte-7015tv3/blob/main/docs/BUILD.md)（两套固件共用同一批补丁）。
 

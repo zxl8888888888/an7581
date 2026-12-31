@@ -13,8 +13,8 @@
 
 | 用途 | 文件名 |
 | :--- | :--- |
-| **1. 内存引导包**（放进 TFTP 目录） | `zwrt-f7005mv3-openclash-myos-v4.9-initramfs.itb` |
-| **2. 正式持久化包**（在内存版中刷入） | `zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin` |
+| **1. 内存引导包**（放进 TFTP 目录） | `zwrt-f7005mv3-R23-initramfs.itb` |
+| **2. 正式持久化包**（在内存版中刷入） | `zwrt-f7005mv3-R23-sysupgrade.bin` |
 
 > [!CAUTION]
 > **旧分区版（`8M + 145M @ 0x6700000`）用户必读**：此前刷过旧版小分区的机器，**严禁在旧系统内直接执行 `sysupgrade` 升级到当前 249 MiB 大分区版本**！必须重新接入 TTL 进入 U-Boot，按本文第 2~4 步先通过 `initramfs.itb` 刷入新版固件，再在升级重启时进入 U-Boot 更新并保存 249 MiB 分区环境变量。
@@ -26,7 +26,7 @@
 1. **TTL 串口接线**：使用 **3.3V** USB-TTL，仅接 `TX` / `RX` / `GND`（**严禁接 `VCC`**）。
    串口终端参数：**115200 8N1**，流控 `None`。
 2. **电脑静态 IP 与 TFTP**：网线直连电脑与光猫网口，电脑设为静态 IP `192.168.1.100/24`（网关 `192.168.1.1`）。
-   启动 TFTP 服务端并将 `zwrt-f7005mv3-openclash-myos-v4.9-initramfs.itb` 放入根目录，放行防火墙 **UDP 69** 端口。
+   启动 TFTP 服务端并将 `zwrt-f7005mv3-R23-initramfs.itb` 放入根目录，放行防火墙 **UDP 69** 端口。
 
 ---
 
@@ -50,7 +50,7 @@
 setenv ipaddr 192.168.1.1
 setenv serverip 192.168.1.100
 ping 192.168.1.100
-tftpboot 0x88000000 zwrt-f7005mv3-openclash-myos-v4.9-initramfs.itb
+tftpboot 0x88000000 zwrt-f7005mv3-R23-initramfs.itb
 bootm 0x88000000#config-1
 ```
 
@@ -72,12 +72,12 @@ scp -O root@192.168.1.1:/tmp/bk/*.bin ./f7005mv3-backup/
 
 ### 第 3 步：在内存版中格式化 `mtd4` UBI 并刷入正式固件
 
-将 `zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin` 上传至光猫 `/tmp/`（可通过 `scp` 或先打开 LuCI），核对 `grep '"ubi"' /proc/mtd` 为 `mtd4` 后在串口或 SSH 中执行：
+将 `zwrt-f7005mv3-R23-sysupgrade.bin` 上传至光猫 `/tmp/`（可通过 `scp` 或先打开 LuCI），核对 `grep '"ubi"' /proc/mtd` 为 `mtd4` 后在串口或 SSH 中执行：
 
 ```bash
 ubidetach -m 4 2>/dev/null || true
 ubiformat /dev/mtd4 -y
-sysupgrade -n /tmp/zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin
+sysupgrade -n /tmp/zwrt-f7005mv3-R23-sysupgrade.bin
 ```
 
 > ⚠️ 只能刷 `…-sysupgrade.bin`。**不要把 `initramfs.itb` 当 sysupgrade 包刷写**（本固件会在升级校验阶段拒绝原始 FIT）。
@@ -96,7 +96,7 @@ reset
 
 *(等价裸片偏移写法：`setenv bootcmd 'mtd read spi-nand0 0x88000000 0x700000 0x1000000; bootm 0x88000000#config-1'`)*
 
-执行 `reset` 后光猫将直接引导进入正式系统；后续日常升级可直接在 LuCI **系统 → 备份与升级** 上传 `zwrt-f7005mv3-openclash-myos-v4.9-sysupgrade.bin`。
+执行 `reset` 后光猫将直接引导进入正式系统；后续日常升级可直接在 LuCI **系统 → 备份与升级** 上传 `zwrt-f7005mv3-R23-sysupgrade.bin`。
 
 ---
 

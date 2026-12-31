@@ -28,7 +28,7 @@ firewall4 的新 rootfs 默认配置其实是 `flow_offloading=1` +
 `flow_offloading_hw=1`，但保留配置升级会保留下旧固件的
 `/etc/config/firewall`，默认值不会自动迁移。
 
-## 处理（继承自 zte-7015tv3 v4.7，v4.9 同样包含）
+## 处理（继承自 zte-7015tv3 v4.7，R23 同样包含）
 
 `patches/uci-defaults/99-zz-zte-flow-offload` 在首次启动时检查
 `luci.main.zte_flow_offload_default`：

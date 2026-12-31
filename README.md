@@ -12,7 +12,7 @@
 | 中兴 HG5585F-CT / CU | AN7581 | FTTR 主猫 |
 | 华三 HM2004-DU | AN7581 + MT7916 | FTTR 母猫（首刷前务必备份 factory 分区） |
 
-> 另：本仓库同时收录 **ZTE F7005MV3（ZX279133 平台）v4.9** 定制固件，源码/补丁/文档在 [`zte-7005mv3/`](zte-7005mv3/)，固件见 Release 标签 [`v4.9`](https://github.com/zxl8888888888/an7581-Mos/releases/tag/v4.9)。该固件基于 ZWRT，完整移植 zte-7015tv3 v4.9 功能，版本号与 zte-7015tv3 同步，不参与上方 AN7581 自动构建流水线。
+> 另：本仓库同时收录 **ZTE F7005MV3（ZX279133 平台）R23** 定制固件，源码/补丁/文档在 [`zte-7005mv3/`](zte-7005mv3/)，固件见 Release 标签 [`7005mv3-R23`](https://github.com/zxl8888888888/an7581-Mos/releases/tag/7005mv3-R23)。该固件基于 ZWRT，完整移植 zte-7015tv3 v4.9 功能，不参与上方 AN7581 自动构建流水线。
 
 ## 固件版本
 
